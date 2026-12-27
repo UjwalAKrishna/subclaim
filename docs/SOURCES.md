@@ -51,6 +51,13 @@ changes, the page wins; please open an issue.
 - **Pull requests in Azure.** Microsoft's page writes the subject as `pull-request`. GitHub, which issues the token,
   writes `pull_request`. subclaim follows GitHub and explains the difference when it meets the other spelling.
 
+## Compared with GitHub itself
+
+On 28 December 2026, `GET /repos/UjwalAKrishna/subclaim/actions/oidc/customization/sub` returned
+`use_immutable_subject: true` and the prefix `repo:UjwalAKrishna@73129697/subclaim@1514199785`. That repository was
+created the same day, and `subclaim explain` with the same names and IDs gives the same prefix. No token from a real run
+was decoded.
+
 ## Not stated, so not claimed
 
 - The subject for `pull_request_target` and the other pull request events. subclaim refuses to predict it.
