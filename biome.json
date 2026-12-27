@@ -12,6 +12,9 @@
       "!**/*.md",
       "!dist",
       "!website/core",
+      "!**/*.css",
+      "!**/*.svg",
+      "!**/*.html",
       "!assets",
       "!scripts/demo"
     ]

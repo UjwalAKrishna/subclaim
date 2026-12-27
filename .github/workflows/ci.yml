@@ -69,6 +69,19 @@ jobs:
           node dist/cli.js check policy.json octo-org/octo-repo --branch main || status=$?
           test "$status" -eq 1
 
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:page
+
   package:
     runs-on: ubuntu-latest
     steps:

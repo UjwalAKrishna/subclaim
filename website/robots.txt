@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://subclaim.pages.dev/sitemap.xml
