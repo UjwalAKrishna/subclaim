@@ -630,6 +630,7 @@ th {
 
 .change,
 .cli,
+.watch,
 .faq,
 .sources {
   padding-top: clamp(72px, 10vw, 128px);
@@ -720,6 +721,13 @@ th {
   color: var(--bad);
   font-weight: 700;
 }
+video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
 .faq details {
   border-bottom: 1px solid var(--line);
 }
@@ -781,8 +789,7 @@ footer a + a {
 }
 @keyframes pulse {
   from {
-    opacity: 0.35;
-    transform: translateY(-3px);
+    opacity: 0.75;
   }
 }
 
