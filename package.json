@@ -1,0 +1,56 @@
+{
+  "name": "subclaim",
+  "version": "1.0.0",
+  "description": "Explain the GitHub Actions OIDC sub claim in its previous and immutable formats, and test an AWS, Google Cloud or Azure trust policy against it. No network access.",
+  "type": "module",
+  "bin": {
+    "subclaim": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "biome check .",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "build:site": "npm run build && node scripts/sync-site.mjs",
+    "test": "node --test \"test/*.test.ts\"",
+    "test:page": "node --test \"test/page/*.test.ts\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/UjwalAKrishna/subclaim.git"
+  },
+  "homepage": "https://subclaim.pages.dev",
+  "bugs": {
+    "url": "https://github.com/UjwalAKrishna/subclaim/issues"
+  },
+  "license": "MIT",
+  "author": "Ujwal A Krishna",
+  "keywords": [
+    "github-actions",
+    "oidc",
+    "openid-connect",
+    "sub-claim",
+    "trust-policy",
+    "workload-identity-federation",
+    "federated-credentials",
+    "aws-iam",
+    "google-cloud",
+    "azure",
+    "jwt",
+    "cli",
+    "developer-tools"
+  ],
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^26.6.12",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2"
+  }
+}
