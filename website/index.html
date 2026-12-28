@@ -76,9 +76,11 @@
             </label>
             <label id="ref-field"><span id="ref-label">Branch</span> <input id="ref" value="main" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
             <label class="wide">Job environment <span class="hint">leave empty if the job has none</span> <input id="environment" placeholder="production" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
-            <details class="wide help"><summary>Where do I find the IDs?</summary>
+            <details class="wide help"><summary>Where do I find the IDs, and which format applies?</summary>
               <p>Run this, or read <code>repository_owner_id</code> and <code>repository_id</code> in a token:</p>
               <pre><code>gh api repos/OWNER/REPO --jq '.owner.id, .id'</code></pre>
+              <p>To see which format GitHub uses for the repository now:</p>
+              <pre><code>gh api repos/OWNER/REPO/actions/oidc/customization/sub</code></pre>
             </details>
           </div>
           <div role="tabpanel" id="panel-token" aria-labelledby="tab-token" class="fields" hidden>
