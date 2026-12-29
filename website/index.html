@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>subclaim: explain and test the GitHub Actions OIDC sub claim</title>
+<meta name="description" content="See the sub claim of a GitHub Actions job in the previous and the immutable format, get a matching AWS, Google Cloud or Azure trust policy, and test your own. Runs in your browser.">
+<link rel="canonical" href="https://subclaim.pages.dev/">
+<meta name="theme-color" content="#0a0e18" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="subclaim: explain and test the GitHub Actions OIDC sub claim">
+<meta property="og:description" content="The previous format, the immutable one, a matching trust policy, and a test for yours. Runs in your browser.">
+<meta property="og:url" content="https://subclaim.pages.dev/">
+<meta property="og:image" content="https://subclaim.pages.dev/og-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A sub claim in the previous format above the same claim with owner and repository IDs">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css?v=1">
+<script type="module" src="app.js?v=1"></script>
+<script type="module" src="motion.js?v=1"></script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the tool</a>
+<div class="backdrop" aria-hidden="true"></div>
+<header class="nav">
+  <a class="brand" href="#top" aria-label="subclaim, top of page">
+    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path class="s-name" d="M3 10h13M3 22h8"/><path class="s-id" d="M23 10h6M18 22h11"/></svg>
+    subclaim
+  </a>
+  <nav aria-label="Main">
+    <a href="#tool">Tool</a>
+    <a href="#change">What changed</a>
+    <a href="#cli">CLI</a>
+    <a href="#sources">Sources</a>
+    <a class="gh" href="https://github.com/UjwalAKrishna/subclaim">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <h1>Your trust policy compares one string. <em>GitHub changed it.</em></h1>
+    <p class="lead">Describe a GitHub Actions job or paste its token. subclaim shows the OIDC <code>sub</code> claim in the previous and the immutable format, writes the matching cloud policy, and tells you why yours does not match.</p>
+    <div class="strand" role="group" aria-label="The same claim in both formats">
+      <p class="strand-row"><span class="tag">before</span> <code><i class="fix">repo:</i><i class="name">octo-org</i><i class="fix">/</i><i class="name">octo-repo</i><i class="fix">:</i><i class="ctx">ref:refs/heads/main</i></code></p>
+      <p class="strand-row"><span class="tag">now</span> <code><i class="fix">repo:</i><i class="name">octo-org</i><i class="id drop">@123456</i><i class="fix">/</i><i class="name">octo-repo</i><i class="id drop late">@456789</i><i class="fix">:</i><i class="ctx">ref:refs/heads/main</i></code></p>
+    </div>
+  </section>
+
+  <section class="tool" id="tool" aria-labelledby="tool-title">
+    <h2 id="tool-title" class="sr">Tool</h2>
+    <noscript><p class="noscript">The tool needs JavaScript. It runs in this page and sends nothing. The command line version does the same.</p></noscript>
+
+    <div class="step" id="step-source">
+      <header><span class="num">1</span><h3>Which job?</h3>
+        <div class="tabs" role="tablist" aria-label="Where the claims come from">
+          <button type="button" role="tab" id="tab-context" aria-controls="panel-context" aria-selected="true">Describe it</button>
+          <button type="button" role="tab" id="tab-token" aria-controls="panel-token" aria-selected="false" tabindex="-1">Paste a token</button>
+        </div>
+      </header>
+      <div class="split">
+        <div>
+          <div role="tabpanel" id="panel-context" aria-labelledby="tab-context" class="fields">
+            <label class="wide">Repository <input id="repository" value="octo-org/octo-repo" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+            <label>Owner ID <input id="owner-id" value="123456" inputmode="numeric" autocomplete="off"></label>
+            <label>Repository ID <input id="repo-id" value="456789" inputmode="numeric" autocomplete="off"></label>
+            <label>Runs on
+              <select id="trigger" autocomplete="off">
+                <option value="branch">a branch</option>
+                <option value="tag">a tag</option>
+                <option value="pull_request">pull_request</option>
+              </select>
+            </label>
+            <label id="ref-field"><span id="ref-label">Branch</span> <input id="ref" value="main" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+            <label class="wide">Job environment <span class="hint">leave empty if the job has none</span> <input id="environment" placeholder="production" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+            <details class="wide help"><summary>Where do I find the IDs, and which format applies?</summary>
+              <p>Run this, or read <code>repository_owner_id</code> and <code>repository_id</code> in a token:</p>
+              <pre><code>gh api repos/OWNER/REPO --jq '.owner.id, .id'</code></pre>
+              <p>To see which format GitHub uses for the repository now:</p>
+              <pre><code>gh api repos/OWNER/REPO/actions/oidc/customization/sub</code></pre>
+            </details>
+          </div>
+          <div role="tabpanel" id="panel-token" aria-labelledby="tab-token" class="fields" hidden>
+            <label class="wide">Token or decoded claims
+              <textarea id="token" rows="7" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="eyJ0eXAiOiJKV1QiLCJhbGciOi... or { &quot;sub&quot;: ... }"></textarea>
+            </label>
+            <p class="wide private">Decoded in this page. It is not sent, stored or put in the address. The signature is not checked.</p>
+            <p class="wide actions"><button type="button" class="quiet" id="token-example">Use example claims</button> <button type="button" class="quiet" id="token-clear">Clear</button></p>
+          </div>
+        </div>
+        <div class="result" id="subjects" aria-live="polite"></div>
+      </div>
+      <details class="claims" id="claims" hidden><summary>All claims in this token</summary><div class="scroll"><table><tbody id="claim-rows"></tbody></table></div></details>
+    </div>
+
+    <div class="step" id="step-policy">
+      <header><span class="num">2</span><h3>Policy that accepts it</h3>
+        <div class="tabs" role="tablist" aria-label="Cloud">
+          <button type="button" role="tab" id="tab-aws" aria-controls="snippets" aria-selected="true">AWS</button>
+          <button type="button" role="tab" id="tab-gcp" aria-controls="snippets" aria-selected="false" tabindex="-1">Google Cloud</button>
+          <button type="button" role="tab" id="tab-azure" aria-controls="snippets" aria-selected="false" tabindex="-1">Azure</button>
+        </div>
+      </header>
+      <fieldset class="formats"><legend>Accept</legend>
+        <label><input type="radio" name="format" value="immutable" autocomplete="off" checked> immutable</label>
+        <label><input type="radio" name="format" value="previous" autocomplete="off"> previous</label>
+        <label><input type="radio" name="format" value="both" autocomplete="off"> both, while you move</label>
+      </fieldset>
+      <div id="snippets" role="tabpanel" aria-labelledby="tab-aws"></div>
+    </div>
+
+    <div class="step" id="step-check">
+      <header><span class="num">3</span><h3>Test the policy you have</h3></header>
+      <div class="split">
+        <div class="fields">
+          <label class="wide">Policy or condition
+            <textarea id="policy" rows="11" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="An AWS trust policy, a Google Cloud attribute condition, or an Azure federated credential"></textarea>
+          </label>
+          <label class="wide">Cloud
+            <select id="policy-cloud" autocomplete="off">
+              <option value="">Work it out</option>
+              <option value="aws">AWS</option>
+              <option value="gcp">Google Cloud</option>
+              <option value="azure">Azure</option>
+            </select>
+          </label>
+          <p class="wide actions"><span>Try:</span>
+            <button type="button" class="quiet" data-example="aws">AWS</button>
+            <button type="button" class="quiet" data-example="gcp">Google Cloud</button>
+            <button type="button" class="quiet" data-example="azure">Azure</button>
+          </p>
+        </div>
+        <div class="result" id="verdicts" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="change" id="change">
+    <h2>What changed, and for whom</h2>
+    <p class="lead">Names on GitHub can be freed and taken by someone else, who could then produce the same subject. The new default adds the owner ID and the repository ID, which stay with the original.</p>
+    <dl class="who">
+      <div><dt>Created, renamed or transferred after 15 July 2026</dt><dd><b class="id">immutable</b> Policies written for the previous format stop matching.</dd></div>
+      <div><dt>Older repositories, left alone</dt><dd><b class="name">previous</b> Unchanged until the repository or organization opts in.</dd></div>
+      <div><dt>GitHub Enterprise Server</dt><dd><b class="name">previous</b> The immutable format is not available there.</dd></div>
+    </dl>
+    <h3>What the subject ends in</h3>
+    <div class="scroll"><table class="rules">
+      <thead><tr><th scope="col">The job</th><th scope="col">Ending</th><th scope="col">What it leaves out</th></tr></thead>
+      <tbody>
+        <tr><td>references an environment</td><td><code>:environment:NAME</code></td><td>branch, tag and event</td></tr>
+        <tr><td>runs on <code>pull_request</code>, no environment</td><td><code>:pull_request</code></td><td>branch</td></tr>
+        <tr><td>anything else</td><td><code>:ref:refs/heads/BRANCH</code> or <code>:ref:refs/tags/TAG</code></td><td></td></tr>
+      </tbody>
+    </table></div>
+    <p>A <code>:</code> inside a name is written as <code>%3A</code>, so the environment <code>Production:V1</code> becomes <code>environment:Production%3AV1</code>.</p>
+    <h3>Moving without an outage</h3>
+    <ol class="move">
+      <li><b>Accept both.</b> Choose “both” in step 2 and add the immutable subject next to the previous one.</li>
+      <li><b>Switch.</b> Opt in through the repository's or organization's OIDC settings, or set <code>use_immutable_subject</code> with the REST API.</li>
+      <li><b>Remove the old one.</b> Run the workflow, then delete the previous subject from the policy.</li>
+    </ol>
+  </section>
+
+  <section class="cli" id="cli">
+    <div>
+      <h2>The same check in a terminal</h2>
+      <p>The command line tool uses the same code as this page. It reads tokens from a file or stdin, makes no network requests, and exits with 1 when a policy does not match.</p>
+      <p class="command"><code id="install">npx subclaim explain OWNER/REPO --branch main</code><button type="button" class="copy" data-copy="install">Copy</button></p>
+      <p>Needs Node.js 22 or later.</p>
+    </div>
+    <pre class="terminal"><code><span class="p">$</span> subclaim check trust.json octo-org/octo-repo --branch main \
+    --owner-id 123456 --repo-id 456789 --format immutable
+<span class="bad">NO MATCH</span>  immutable format repo:octo-org@123456/octo-repo@456789:ref:refs/heads/main
+  AWS condition block
+  <span class="bad">x</span> StringLike sub "repo:octo-org/octo-repo:*"
+      token has "repo:octo-org@123456/octo-repo@456789:ref:refs/heads/main"
+      The policy uses the previous format and the token uses the immutable one. Add the owner and repository IDs.</code></pre>
+  </section>
+
+  <section class="watch" id="watch">
+    <h2>See it in under a minute</h2>
+    <video controls preload="none" width="1280" height="720" poster="poster.jpg?v=1" aria-label="Screen recording of the tool, with captions and no sound"><source src="demo.mp4?v=1" type="video/mp4"></video>
+  </section>
+
+  <section class="faq" id="faq">
+    <h2>Questions</h2>
+    <details><summary>Is it safe to paste a token here?</summary><p>The page decodes it with its own code, and its security policy only allows connections to this site. To check, open the network tab of your browser, or go offline before you paste. A token is still a credential until it expires, so decoded claims are the better thing to paste anywhere.</p></details>
+    <details><summary>Does a match mean the cloud will accept the token?</summary><p>It means the conditions subclaim read are met, going by the cloud's documentation. It does not verify the signature, the expiry, or that the provider and role exist.</p></details>
+    <details><summary>What does “undecided” mean?</summary><p>The policy uses something subclaim does not evaluate, such as an IAM policy variable or a CEL regular expression, or a claim you did not give. It names the part instead of guessing.</p></details>
+    <details><summary>Our organization customised the subject.</summary><p>Paste a token from a real run. subclaim recognises a customised subject and tests policies against it, but does not predict one from a job.</p></details>
+  </section>
+
+  <section class="sources" id="sources">
+    <h2>Where the rules come from</h2>
+    <p>Only from these pages, opened on 28 December 2026. <a href="https://github.com/UjwalAKrishna/subclaim/blob/main/docs/SOURCES.md">The repository</a> notes what each one is used for and where they disagree.</p>
+    <ul id="source-list">
+      <li><a href="https://docs.github.com/en/actions/reference/security/oidc">GitHub: OpenID Connect reference</a></li>
+      <li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html">AWS: Create a role for OpenID Connect federation</a></li>
+      <li><a href="https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines">Google Cloud: Workload Identity Federation with deployment pipelines</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/entra/workload-id/workload-identities-github-immutable-subjects">Microsoft: Migrate GitHub Actions federated credentials to immutable subjects</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>subclaim is open source under the MIT licence. Not affiliated with GitHub, Amazon, Google or Microsoft.</p>
+  <p><a href="https://github.com/UjwalAKrishna/subclaim">GitHub</a> <a href="https://www.npmjs.com/package/subclaim">npm</a> <a href="https://github.com/UjwalAKrishna/subclaim/issues">Issues</a> <a href="https://github.com/UjwalAKrishna/subclaim/blob/main/LICENSE">Licence</a></p>
+</footer>
+</body>
+</html>
