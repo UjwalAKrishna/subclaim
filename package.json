@@ -18,6 +18,7 @@
     "lint": "biome check .",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
     "build:site": "npm run build && node scripts/sync-site.mjs",
     "test": "node --test \"test/*.test.ts\"",
     "test:page": "node --test \"test/page/*.test.ts\""
